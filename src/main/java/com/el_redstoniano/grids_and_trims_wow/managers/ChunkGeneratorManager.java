@@ -8,6 +8,7 @@ import com.el_redstoniano.grids_and_trims_wow.rules.dimensions.DimensionRule;
 import com.el_redstoniano.grids_and_trims_wow.rules.entity_types.EntityTypeRule;
 import com.el_redstoniano.grids_and_trims_wow.utils.ChunkUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
 import net.minecraft.world.entity.Entity;
@@ -16,8 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class ChunkGeneratorManager {
     private final GridConfig gridConfig;
@@ -32,7 +33,17 @@ public class ChunkGeneratorManager {
         this.entityTypeRules = entityTypeRules;
     }
 
-    public Set<BlockPos> searchForBlockAttachedEntities(Stream<Entity> loadedEntities, ChunkProcessingContext ctx) {
+    public Set<BlockPos> searchForBlocksBehindAttachedEntity(Entity loadedEntity, Identifier dimensionId) {
+        if (!dimensionRules.matches(dimensionId))
+            return Set.of();
+        Predicate<Entity> predicate = entityTypeRules::matches;
+
+        return predicate.test(loadedEntity)
+                ? ChunkUtils.findBlocksBehindAttachedBlockEntity(loadedEntity).collect(Collectors.toSet())
+                : Set.of();
+    }
+
+    /*public Set<BlockPos> searchForBlockAttachedEntities(Stream<Entity> loadedEntities, ChunkProcessingContext ctx) {
         if (!dimensionRules.matches(ctx.getDimensionId()))
             return Set.of();
 
@@ -42,7 +53,7 @@ public class ChunkGeneratorManager {
         return loadedEntities.filter(entityTypeRules::matches)
                 .flatMap(ChunkUtils::findBlocksBehindAttachedBlockEntities)
                 .collect(Collectors.toSet());
-    }
+    }*/
 
     public void startRemovingBlocks(LevelChunk levelChunk, MinecraftServer server, ChunkProcessingContext chunkContext) {
         ChunkProcessingContext validatedChunkContext = chunkContext != null ? chunkContext : new ChunkProcessingContext();

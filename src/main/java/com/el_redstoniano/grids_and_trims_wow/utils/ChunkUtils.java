@@ -1,13 +1,11 @@
 package com.el_redstoniano.grids_and_trims_wow.utils;
 
-import com.el_redstoniano.grids_and_trims_wow.mixin.accessor.ChunkAccessAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.BlockAttachedEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 
@@ -30,7 +28,7 @@ public class ChunkUtils {
         levelChunk.setBlockState(localBlockPos, Blocks.AIR.defaultBlockState(), 0);
     }
 
-    public static Stream<BlockPos> findBlocksBehindAttachedBlockEntities(Entity entity) {
+    public static Stream<BlockPos> findBlocksBehindAttachedBlockEntity(Entity entity) {
         if (entity instanceof BlockAttachedEntity decorationEntity) { // Avoid casting like (AbstractDecorationEntity) entity,
 
             return BlockPos.betweenClosedStream(AbstractDecorationEntityHelper.calculateSupportBox(decorationEntity))

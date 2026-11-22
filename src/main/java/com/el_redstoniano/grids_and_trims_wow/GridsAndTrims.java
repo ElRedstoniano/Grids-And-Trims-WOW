@@ -3,14 +3,15 @@ package com.el_redstoniano.grids_and_trims_wow;
 import com.el_redstoniano.grids_and_trims_wow.config.GridConfig;
 import com.el_redstoniano.grids_and_trims_wow.managers.ChunkGeneratorManager;
 import com.el_redstoniano.grids_and_trims_wow.model.ChunkProcessingContext;
+import com.el_redstoniano.grids_and_trims_wow.model.DimensionContext;
 import com.el_redstoniano.grids_and_trims_wow.rules.blocks.ProtectionRuleFactory;
 import com.el_redstoniano.grids_and_trims_wow.rules.dimensions.DimensionRuleFactory;
 import com.el_redstoniano.grids_and_trims_wow.rules.entity_types.AbstractEntityTypeRuleFactory;
-import com.el_redstoniano.grids_and_trims_wow.rules.entity_types.EntityTypeRuleFactory;
+import com.el_redstoniano.grids_and_trims_wow.saveddata.SupportBlockOnChunkBordersData;
 import com.el_redstoniano.grids_and_trims_wow.utils.ChunkUtils;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.minecraft.data.worldgen.DimensionTypes;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLevelEvents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
@@ -20,7 +21,6 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,8 +50,9 @@ public class GridsAndTrims implements ModInitializer {
             DimensionRuleFactory.buildRules(Set.of(OVERWORLD_DIMENSION_ID, END_DIMENSION_ID)),
             //EntityTypeRuleFactory.buildRules(entityTypesSet)//, // Unused for now
             AbstractEntityTypeRuleFactory.buildRules()
-
     );
+
+    private static final DimensionContext DIMENSION_CONTEXT = new DimensionContext();
 
     @Override
     public void onInitialize() {
@@ -75,7 +76,6 @@ public class GridsAndTrims implements ModInitializer {
                 if (!ChunkUtils.isModCustomWorldType(serverLevel))
                     return;
                 MinecraftServer server = serverLevel.getServer();
-
                 ChunkProcessingContext context = threadLocalChunkContext.get();
                 CHUNK_MANAGER.startRemovingBlocks(levelChunk, server, context);
                 //try/finally threadLocalChunkContext.remove();
@@ -90,6 +90,18 @@ public class GridsAndTrims implements ModInitializer {
                 threadLocalChunkContext.remove();
             }
         });
+
+        ServerLevelEvents.LOAD.register((server, serverLevel) -> {
+            Identifier dimensionId = serverLevel.dimension().identifier();
+            DIMENSION_CONTEXT.saveConcurrentData(dimensionId, serverLevel.getDataStorage().computeIfAbsent(SupportBlockOnChunkBordersData.TYPE));
+            // Executes only one time on each loaded dimension and retrieves the saved Data from previous sessions (useful if some was left)
+        });
+
+        ServerLevelEvents.UNLOAD.register((server, serverLevel) -> {
+            Identifier dimensionId = serverLevel.dimension().identifier();
+            DIMENSION_CONTEXT.removeConcurrentData(dimensionId);
+            // Executes only one time on each unloaded dimension and removes the data from them
+        });
     }
 
     public static Identifier id (String name){
@@ -98,5 +110,9 @@ public class GridsAndTrims implements ModInitializer {
 
     public static ChunkGeneratorManager getChunkManager() {
         return CHUNK_MANAGER;
+    }
+
+    public static DimensionContext getDimensionContext() {
+        return DIMENSION_CONTEXT;
     }
 }

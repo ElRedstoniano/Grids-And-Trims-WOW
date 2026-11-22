@@ -9,7 +9,8 @@
     "ModifyWorldSpawnMixin",
     "ServerPlayerEntityMixin",
     "accessor.ChunkAccessAccessor",
-    "chunk.CustomChunkGeneratingMixin"
+    "chunk.CustomChunkGeneratingMixin",
+    "chunk.ProtoChunkMixin"
   ],
   "client": [
     "screen.CreateWorldScreenMixin"
