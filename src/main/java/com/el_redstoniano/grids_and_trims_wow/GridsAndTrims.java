@@ -77,13 +77,18 @@ public class GridsAndTrims implements ModInitializer {
                     return;
                 MinecraftServer server = serverLevel.getServer();
                 ChunkProcessingContext context = threadLocalChunkContext.get();
+                //long start = System.nanoTime();
                 CHUNK_MANAGER.startRemovingBlocks(levelChunk, server, context);
-                //try/finally threadLocalChunkContext.remove();
+                //long elapsedMs = (System.nanoTime() - start) / 1_000_000; // ms
+                //LOGGER.info("Chunk {} limpio en {} ms", levelChunk.getPos(), elapsedMs);
 
                 serverLevel.getChunkSource().getLightEngine().lightChunk(levelChunk, false); // Update light for new spaces
                 server.schedule(new TickTask(server.getTickCount(), () -> {
                     //serverLevel.getChunkManager().getLightingProvider().propagateLight(worldChunk.getPos());
+                    //long lightStart = System.nanoTime();
                     serverLevel.getChunkSource().getLightEngine().lightChunk(levelChunk, false); // Update light for new spaces
+                    //long lightMs = (System.nanoTime() - lightStart) / 1_000_000;
+                    //LOGGER.info("Chunk {} luz en {} ms", levelChunk.getPos(), lightMs);
                     levelChunk.setLightCorrect(true);
                 }));
             } finally {

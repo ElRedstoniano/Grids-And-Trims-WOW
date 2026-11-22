@@ -87,11 +87,25 @@ loom {
     runs.configureEach {
         preferGradleTask = false
     }
-    /*runs {
+    runs {
         client {
-            programArgs "--username", "El_Redstoniano", "--uuid", "3a1dacb6-81f0-4d6f-aef4-e0f1dd9af087"
+            //programArgs "--username", "El_Redstoniano", "--uuid", "3a1dacb6-81f0-4d6f-aef4-e0f1dd9af087"
+            //vmArg "-Xlog:gc:file=logs/gc.log:time,uptime" // La JVM puede escribir sus pausas en un archivo con el flag -Xlog
         }
-    }*/
+    }
+}
+
+// Aliases for ISP-blocked networks: run with tools/gradle/isp-fabric-mirror.gradle as --init-script
+tasks.register('runClientMaven3') {
+    group = 'application'
+    description = 'runClient through the Fabric Maven mirror (ISP block)'
+    dependsOn 'runClient'
+}
+
+tasks.register('buildMaven3') {
+    group = 'build'
+    description = 'build through the Fabric Maven mirror (ISP block)'
+    dependsOn 'build'
 }
 
 // configure the maven publication
