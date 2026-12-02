@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.management.ManagementFactory;
 import java.util.Set;
 
 public class GridsAndTrims implements ModInitializer {
@@ -77,10 +78,12 @@ public class GridsAndTrims implements ModInitializer {
                     return;
                 MinecraftServer server = serverLevel.getServer();
                 ChunkProcessingContext context = threadLocalChunkContext.get();
+                //long cpuStart = ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime();
                 //long start = System.nanoTime();
                 CHUNK_MANAGER.startRemovingBlocks(levelChunk, server, context);
                 //long elapsedMs = (System.nanoTime() - start) / 1_000_000; // ms
-                //LOGGER.info("Chunk {} limpio en {} ms", levelChunk.getPos(), elapsedMs);
+                //long cpuMs = (ManagementFactory.getThreadMXBean().getCurrentThreadCpuTime() - cpuStart) / 1_000_000;
+                //LOGGER.info("Chunk {} limpio en {} ms, {} ms en CPU", levelChunk.getPos(), elapsedMs, cpuMs);
 
                 serverLevel.getChunkSource().getLightEngine().lightChunk(levelChunk, false); // Update light for new spaces
                 server.schedule(new TickTask(server.getTickCount(), () -> {
